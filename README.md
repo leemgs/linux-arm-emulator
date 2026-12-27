@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="linux-arm-emulator logo" width="100%">
+</p>
+
 # linux-arm-emulator
 
 "Linux/ARM Emulator" is to build/run .Net Core run-time on virtual Linux/ARM device. It is released as a virtual ARM device to encourage a contribution of the system developers that do not have any real embedded devices. It means that you can easily build .net core source and run an executable ARM binary using this emulator.
