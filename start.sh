@@ -9,9 +9,13 @@
 #
 
 ### Interrupt Setting
-# To change the interrupt key form ^c to ctrl-}
-# This function will be useful on Ubuntu and Centos.
-stty intr ^]
+# Only change an interactive terminal, and restore it when the launcher exits.
+# Ctrl-C is passed through to the guest; Ctrl-] interrupts the host launcher.
+if [[ -t 0 ]] && terminal_settings=$(stty -g); then
+    if stty intr '^]'; then
+        trap 'stty "$terminal_settings"' EXIT
+    fi
+fi
 
 
 ### Color Setting
@@ -32,7 +36,6 @@ White='\e[0;37m'        # White
 ### Configuration: Set the various build properties here
 
 # Initialize default variables
-__tap0='false'
 
 __rootfs_default=''
 __rootfs_linux_arm='rootfs-t30.ext4'
@@ -110,14 +113,21 @@ function check_folder_exist(){
 function start_emulator {
 MENU_NO=$1
 if [[ "$MENU_NO" = "" ]]; then
-    select_guestos
+    while true; do
+        if ! select_guestos; then
+            return 1
+        fi
+        case "$MENU_NO" in
+            1|2|3|4|q|Q) break ;;
+            *) echo "Invalid menu choice." >&2 ;;
+        esac
+    done
 fi
 
 if [[ "$MENU_NO" = "1" ]]; then
 	# Ubuntu/ARM: arm v7 - cortex-a9 with linux 4.3 (up-to-date)
 	echo -e ""
-	__tap0=`ifconfig | grep tap0 | awk '{print $1}'`
-        if [[ "$__tap0" != "tap0" ]]; then
+	if ! ifconfig tap0 >/dev/null 2>&1; then
 	   display_network_guide
 	   exit 1  
 	fi
@@ -127,15 +137,16 @@ if [[ "$MENU_NO" = "1" ]]; then
         check_file_exist $__rootfs_default 
         set_configuration
 	qemu-system-arm $__arch $__kernel $__image -append "$__kernelopt" $__graphic_no $__network
+        local qemu_status=$?
 	echo -e ""
 	echo -e ""
+        return "$qemu_status"
 
 
 elif [[ "$MENU_NO" = "2" ]]; then
 	# Linux/ARM: arm v7 - cortex-a9 with linux 4.3 (up-to-date)
 	echo -e ""
-	__tap0=`ifconfig | grep tap0 | awk '{print $1}'`
-        if [[ "$__tap0" != "tap0" ]]; then
+	if ! ifconfig tap0 >/dev/null 2>&1; then
 	   display_network_guide
 	   exit 1  
 	fi
@@ -145,8 +156,10 @@ elif [[ "$MENU_NO" = "2" ]]; then
         check_file_exist $__rootfs_default 
         set_configuration
 	qemu-system-arm $__arch $__kernel $__image -append "$__kernelopt" $__graphic_no $__network
+        local qemu_status=$?
 	echo -e ""
 	echo -e ""
+        return "$qemu_status"
 
 elif [[ "$MENU_NO" = "3" ]]; then
 	# Ubuntu/ARM: arm v7 - cortex-a9 with linux 4.3 (up-to-date)
@@ -168,9 +181,10 @@ elif [[ "$MENU_NO" = "4" ]]; then
 
 
 elif [[ "$MENU_NO" = "q" || "$MENU_NO" = "Q" ]]; then
-	exit 1
+        return 0
 else
-	start_emulator
+        echo "Invalid menu choice: $MENU_NO" >&2
+        return 2
 fi
 }
 
@@ -224,6 +238,6 @@ function display_network_guide {
 
 ### Start of main function
 set_configuration
-start_emulator $1
+start_emulator "${1-}"
 
 ### End of main function

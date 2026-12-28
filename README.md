@@ -76,12 +76,24 @@ sudo ifconfig tap0 192.168.100.1 up
 ```
 
 Guest network settings and optional NAT are in `doc/NETWORK.txt`. The script changes the
-terminal interrupt key from `Ctrl-C` to `Ctrl-]` (`stty intr ^]`), so `Ctrl-C` is passed to
-the guest.
+interactive terminal interrupt key from `Ctrl-C` to `Ctrl-]` (`stty intr ^]`), so `Ctrl-C`
+is passed to the guest. The original terminal settings are restored on launcher exit.
+Menu 1 or 2 returns the QEMU process exit status; typing `q` returns success.
 
 ## Testing
 
-There are no automated tests. `bash -n start.sh` checks the script syntax.
+Run these offline checks from the repository root:
+
+```bash
+bash -n start.sh
+python3 -m unittest discover -s tests -v
+```
+
+The launcher tests use mock QEMU and network commands. They cover menu handling,
+missing tap devices, QEMU error propagation and terminal restoration without
+starting an ARM guest, modifying host networking or mounting a guest filesystem.
+A real boot or chroot still requires the release's root filesystem images, the
+listed host packages and the corresponding host configuration.
 
 ## Download
 
