@@ -50,7 +50,7 @@ __kernel='-kernel ./kernel/kernel43-zImage-vexpress -dtb ./kernel/kernel43-vexpr
 __image='-drive file=./platform/'$__rootfs_default',if=sd,format=raw,cache=writeback' 
 __kernelopt='console=ttyAMA0,115200 rw security=none '$__user_mode_default' data=writeback,nobh libata.force=noncq elevator=noop root=/dev/mmcblk0'
 __graphic_no='-nographic'
-__graphic_yes='-serail stdio'
+__graphic_yes='-serial stdio'
 __network='-net nic,model=lan9118 -net tap,ifname=tap0,script=no'
 }
 
@@ -208,7 +208,7 @@ sudo umount ./platform/binding/
 function display_network_guide {
 	echo -e ""
 	echo -e ""
-	echo -e "[${Red}Warning${NoColor}] You must run below commands before selecting Menu 2."
+	echo -e "[${Red}Warning${NoColor}] You must run below commands before selecting Menu 1 or 2."
 	echo -e " Please, read ${Red}'./doc/NETWORK.txt'${NoColor} file for more details."
 	echo -e ""
 	echo -e " ----------------------------------------------   "

@@ -12,8 +12,8 @@ ubuntu14.04$> ./start.sh
 2. Setting ifconfig On Linux/ARM Emulator
 target#> ifconfig eth0 192.168.100.2
 target#> route add default gw 192.168.100.1
-target#> ehco "nameserver 8.8.8.8" >  /etc/resolv.conf
-target#> ehco "nameserver 8.8.4.4" >> /etc/resolv.conf
+target#> echo "nameserver 8.8.8.8" >  /etc/resolv.conf
+target#> echo "nameserver 8.8.4.4" >> /etc/resolv.conf
 
 
 3. Setting Network Address Translation(NAT) on Ubuntu PC (Optional)
