@@ -4,6 +4,8 @@
 
 # linux-arm-emulator
 
+> 📊 **Docs & visual dashboard:** [docs/README.md](docs/README.md) — repository dashboard, the 4 launcher modes and the start.sh flow generated from this repository's own files.
+
 "Linux/ARM Emulator" is to build/run .Net Core run-time on virtual Linux/ARM device. It is released as a virtual ARM device to encourage a contribution of the system developers that do not have any real embedded devices. It means that you can easily build .net core source and run an executable ARM binary using this emulator.
 
 This repository holds the launcher script (`start.sh`), prebuilt QEMU `vexpress-a9`
